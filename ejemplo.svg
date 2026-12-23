@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbbf77"/>
+      <stop offset="1" stop-color="#f9a8d4"/>
+    </linearGradient>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2dd4bf"/>
+      <stop offset="1" stop-color="#0f766e"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="600" fill="url(#sky)"/>
+  <circle cx="700" cy="140" r="60" fill="#fde68a"/>
+  <!-- Edificios a la izquierda -->
+  <rect x="0" y="150" width="170" height="300" fill="#c2410c"/>
+  <rect x="170" y="210" width="120" height="240" fill="#ea580c"/>
+  <rect x="290" y="250" width="70" height="200" fill="#fb923c"/>
+  <!-- Edificios a la derecha -->
+  <rect x="620" y="230" width="110" height="220" fill="#f59e0b"/>
+  <rect x="730" y="170" width="170" height="280" fill="#b45309"/>
+  <!-- Campanario -->
+  <rect x="455" y="120" width="40" height="230" fill="#9a3412"/>
+  <polygon points="450,120 475,60 500,120" fill="#7c2d12"/>
+  <!-- Ventanas -->
+  <g fill="#fef3c7">
+    <rect x="30" y="190" width="26" height="40" rx="13"/><rect x="80" y="190" width="26" height="40" rx="13"/><rect x="125" y="190" width="26" height="40" rx="13"/>
+    <rect x="30" y="270" width="26" height="40" rx="13"/><rect x="80" y="270" width="26" height="40" rx="13"/><rect x="125" y="270" width="26" height="40" rx="13"/>
+    <rect x="195" y="250" width="22" height="36" rx="11"/><rect x="245" y="250" width="22" height="36" rx="11"/>
+    <rect x="760" y="210" width="26" height="40" rx="13"/><rect x="810" y="210" width="26" height="40" rx="13"/><rect x="855" y="210" width="26" height="40" rx="13"/>
+    <rect x="645" y="270" width="22" height="36" rx="11"/><rect x="690" y="270" width="22" height="36" rx="11"/>
+  </g>
+  <!-- Puente -->
+  <path d="M330 450 Q450 330 570 450" fill="none" stroke="#fef3c7" stroke-width="26"/>
+  <!-- Canal -->
+  <rect x="0" y="440" width="900" height="160" fill="url(#water)"/>
+  <g stroke="#99f6e4" stroke-width="4" stroke-linecap="round" opacity=".6">
+    <line x1="60" y1="500" x2="140" y2="500"/><line x1="600" y1="530" x2="700" y2="530"/><line x1="300" y1="570" x2="380" y2="570"/>
+  </g>
+  <!-- Góndola -->
+  <path d="M300 510 Q450 560 610 500 Q600 530 560 540 L340 540 Q310 530 300 510z" fill="#111827"/>
+  <path d="M600 500 Q625 480 615 460" fill="none" stroke="#111827" stroke-width="8"/>
+  <!-- Gondolero -->
+  <circle cx="520" cy="430" r="14" fill="#111827"/>
+  <rect x="510" y="444" width="20" height="58" fill="#f8fafc"/>
+  <g stroke="#dc2626" stroke-width="5"><line x1="510" y1="456" x2="530" y2="456"/><line x1="510" y1="472" x2="530" y2="472"/><line x1="510" y1="488" x2="530" y2="488"/></g>
+  <line x1="470" y1="400" x2="560" y2="560" stroke="#78350f" stroke-width="6"/>
+  <!-- Corazón -->
+  <path d="M420 500s-22-14-22-30c0-8 6-14 13-14 5 0 8 2 9 5 1-3 4-5 9-5 7 0 13 6 13 14 0 16-22 30-22 30z" fill="#f43f5e"/>
+</svg>
