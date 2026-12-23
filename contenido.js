@@ -100,7 +100,7 @@ window.CONTENIDO = {
       pregunta: 'Introduce el código',
       placeholder: '4 números',
       cifras: 4,
-      respuestas: ['1123'],
+      respuestas: ['1124'],
       exacta: true,
       exito: '¡Código correcto! 🔓 Acaba de llegar un mensaje secreto para ti…',
     },
@@ -108,7 +108,7 @@ window.CONTENIDO = {
     /* ---------- 5. SOPA DE LETRAS POLICIACA (en el móvil) ---------- */
     {
       tipo: 'sopa',
-      titulo: 'Caso nº 1123',
+      titulo: 'Caso nº 1124',
       historia: '23:47. La patrulla entra en el callejón con la sirena apagada. Llueve. La inspectora se ajusta la placa, enciende la linterna y se agacha: junto a la puerta hay una huella de barro, todavía fresca.\n\n'
         + 'El único testigo jura que no vio nada, pero le tiemblan las manos. El sospechoso, en cambio, sonríe: tiene una coartada perfecta. Demasiado perfecta.\n\n'
         + 'Ella cierra la libreta y sonríe también. Sabe que, en cualquier caso, la verdad está siempre en lo que sobra.',
