@@ -156,6 +156,20 @@ input[type=text]:focus { border-color: var(--accent); }
 .abc { font-family: ui-monospace, "Courier New", monospace; font-size: .78rem; color: var(--muted); text-align: center; overflow-x: auto; white-space: nowrap; margin-bottom: 12px; }
 .abc span { display: inline-block; width: 1.4em; }
 
+/* ---------- Sopa de letras ---------- */
+.soup-words { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 12px; }
+.soup-words span { padding: 4px 10px; border-radius: 999px; background: var(--card2); border: 1px solid var(--border); font-size: .8rem; font-weight: 700; }
+.soup-words .found { color: var(--ok); text-decoration: line-through; opacity: .7; }
+.soup { display: grid; gap: 3px; margin-bottom: 12px; }
+.soup button {
+  aspect-ratio: 1; border-radius: 8px; background: #fdf6ec; color: #3b2a1a;
+  font-family: ui-monospace, "Courier New", monospace; font-size: 1.15rem; font-weight: 800;
+}
+.soup button:disabled { opacity: 1; }
+.soup .hit { background: var(--card2); color: var(--muted); text-decoration: line-through; }
+.soup .sel { background: var(--accent); color: #1a0b22; }
+.soup .gold { background: var(--gold); color: #1a0b22; }
+
 /* ---------- Puzzle ---------- */
 .puzzle { display: grid; gap: 3px; width: 100%; border-radius: 12px; overflow: hidden; background: var(--border); transition: gap .4s; }
 .puzzle.solved { gap: 0; }
@@ -199,6 +213,8 @@ audio { width: 100%; margin-bottom: 10px; }
 /* ---------- Final ---------- */
 .letter { white-space: pre-wrap; font-size: 1.02rem; line-height: 1.6; background: #fdf6ec; color: #3b2a1a; border: 0; font-family: Georgia, "Times New Roman", serif; }
 .letter .sign { display: block; text-align: right; margin-top: 12px; font-style: italic; }
+.final-msg { text-align: center; padding: 34px 18px; background: linear-gradient(135deg, rgba(244, 114, 182, .25), rgba(167, 139, 250, .25)); }
+.final-msg .phrase { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: 2rem; line-height: 1.25; margin-bottom: 16px; }
 .final-photo { width: 100%; border-radius: var(--radius); display: block; margin-bottom: 14px; }
 .stats { display: flex; justify-content: center; gap: 22px; margin: 8px 0 18px; }
 .stats b { display: block; font-size: 1.5rem; color: var(--gold); }

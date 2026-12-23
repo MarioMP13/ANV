@@ -1,7 +1,7 @@
 'use strict';
 
 /* ==================== Utilidades ==================== */
-const KEY = 'aniversario.progreso.v1';
+const KEY = 'aniversario.progreso.v3';
 const ABC_ES = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -25,10 +25,10 @@ function matches(input, answers, exact) {
   });
 }
 
-function shuffled(arr) {
+function shuffled(arr, rnd = Math.random) {
   const a = arr.slice();
   for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+    const j = Math.floor(rnd() * (i + 1));
     [a[i], a[j]] = [a[j], a[i]];
   }
   return a;
@@ -76,7 +76,8 @@ function load() {
   } catch (e) { /* ignorar */ }
   return fresh();
 }
-function fresh() { return { entered: false, started: 0, idx: 0, penalty: 0, hints: {}, finished: 0, scratched: false }; }
+const HAS_HINTS = P.some((p) => Array.isArray(p.pistas) && p.pistas.length);
+function fresh() { return { entered: false, started: 0, idx: 0, sub: 0, penalty: 0, hints: {}, finished: 0, scratched: false }; }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* ignorar */ } }
 
 let st = load();
@@ -114,7 +115,8 @@ function renderEntrada(app) {
       <div class="big-emoji">💌</div>
       <h1>${esc(C.para)}</h1>
       <div class="card">
-        <p>${esc(e.pregunta)}</p>
+        ${paras(e.texto)}
+        <h3>${esc(e.pregunta)}</h3>
         <form id="f">
           <input type="text" name="a" autocomplete="off" autocapitalize="off" placeholder="Tu respuesta…" required>
           <button class="btn primary block" type="submit">Entrar 🔓</button>
@@ -149,7 +151,7 @@ function renderIntro(app) {
       <div class="card">${paras(C.intro && C.intro.texto)}</div>
       <div class="card sub">
         <p>🧩 <b>${P.length} pruebas</b> · ⏱️ el cronómetro empieza al pulsar el botón.</p>
-        <p>💡 Si te atascas puedes pedir pistas, pero cada una suma <b>${fmtTime(PENALTY)}</b> al tiempo.</p>
+        ${HAS_HINTS ? `<p>💡 Si te atascas puedes pedir pistas, pero cada una suma <b>${fmtTime(PENALTY)}</b> al tiempo.</p>` : ''}
         <p>💾 Si cierras la página, seguirás donde lo dejaste.</p>
       </div>
       <button class="btn primary block" id="go">¡Empezar! 🚀</button>
@@ -170,8 +172,8 @@ function startTimer() {
 }
 
 const TYPE_LABEL = {
-  test: 'Test', pixelada: 'Foto misteriosa', ahorcado: 'Palabra oculta', ordenar: 'Línea del tiempo',
-  cifrado: 'Mensaje cifrado', buscar: 'Búsqueda', texto: 'Pregunta', puzzle: 'Puzzle', candado: 'Candado', cancion: 'Canción',
+  test: 'Test', pixelada: 'Foto misteriosa', fotos: 'Fotos misteriosas', ahorcado: 'Palabra oculta', ordenar: 'Línea del tiempo',
+  sopa: 'Expediente secreto', cifrado: 'Mensaje cifrado', buscar: 'Búsqueda', texto: 'Pregunta', puzzle: 'Puzzle', candado: 'Candado', cancion: 'Canción',
 };
 
 function renderPrueba(app, i) {
@@ -237,6 +239,7 @@ function solved(i) {
   solving = true;
   const p = P[i];
   st.idx = i + 1;
+  st.sub = 0;
   if (st.idx >= P.length) st.finished = Date.now();
   save();
   buzz([40, 60, 40]);
@@ -260,7 +263,8 @@ function answerHTML(p, placeholder) {
   if (Array.isArray(p.opciones)) {
     return `<div class="opts">${p.opciones.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div><div class="msg" id="amsg"></div>`;
   }
-  return `<form id="af"><input type="text" name="a" autocomplete="off" autocapitalize="characters" placeholder="${esc(placeholder || 'Tu respuesta…')}" required>
+  const digits = Number(p.cifras) > 0 ? `inputmode="numeric" maxlength="${Number(p.cifras)}"` : '';
+  return `<form id="af"><input type="text" name="a" ${digits} autocomplete="off" autocapitalize="characters" placeholder="${esc(p.placeholder || placeholder || 'Tu respuesta…')}" required>
     <button class="btn primary block" type="submit">Comprobar</button></form><div class="msg" id="amsg"></div>`;
 }
 
@@ -308,8 +312,101 @@ function bindAnswer(el, p, onRight, onWrong) {
   }
 }
 
+/* ==================== Sopa de letras ==================== */
+// Coloca las palabras sin cruzarse y rellena los huecos con el mensaje, en orden de lectura.
+// La semilla es fija: el tablero es siempre el mismo aunque se recargue la página.
+function buildSoup(words, message, cols) {
+  let seed = 1123;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const dirs = [[0, 1], [1, 0], [1, 1], [-1, 1]];
+  const total = words.reduce((a, w) => a + w.length, 0) + message.length;
+  const order = words.map((_, i) => i).sort((a, b) => words[b].length - words[a].length);
+
+  const attempt = (rows) => {
+    const grid = Array(rows * cols).fill('');
+    const places = [];
+    for (const wi of order) {
+      const w = words[wi];
+      const options = [];
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          for (const [dr, dc] of dirs) {
+            const er = r + dr * (w.length - 1), ec = c + dc * (w.length - 1);
+            if (er < 0 || er >= rows || ec >= cols) continue;
+            const cells = Array.from(w, (_, i) => (r + dr * i) * cols + c + dc * i);
+            if (cells.every((x) => !grid[x])) options.push(cells);
+          }
+        }
+      }
+      if (!options.length) return null;
+      const cells = shuffled(options, rnd)[0];
+      cells.forEach((x, i) => { grid[x] = w[i]; });
+      places[wi] = cells;
+    }
+    let m = 0;
+    const left = [];
+    grid.forEach((ch, i) => {
+      if (ch) return;
+      if (m < message.length) left.push(i);
+      grid[i] = message[m++] || '♥';
+    });
+    return { grid, places, left };
+  };
+
+  const minRows = Math.ceil(total / cols);
+  for (let rows = minRows; rows < minRows + 20; rows++) {
+    for (let i = 0; i < 200; i++) {
+      const s = attempt(rows);
+      if (s) return s;
+    }
+  }
+  throw new Error('las palabras de la sopa de letras no caben');
+}
+
 /* ==================== Tipos de prueba ==================== */
 const TYPES = {
+  // Se marca cada palabra tocando su primera y su última letra. st.sub guarda las encontradas (bits).
+  sopa(el, p, done) {
+    const clean = (s) => upper(s).split('').filter((c) => ABC_ES.includes(c)).join('');
+    const words = (p.palabras || []).map(clean);
+    const cols = Number(p.columnas) || 8;
+    const { grid, places, left } = buildSoup(words, clean(p.mensaje), cols);
+    let found = st.sub || 0, sel = -1;
+    const has = (i) => (found & (1 << i)) !== 0;
+
+    const draw = (note, bad) => {
+      const all = words.every((_, i) => has(i));
+      const hit = new Set();
+      places.forEach((cells, i) => { if (has(i)) cells.forEach((x) => hit.add(x)); });
+      const gold = new Set(all ? left : []);
+      el.innerHTML = `<div class="soup-words">${words.map((w, i) => `<span class="${has(i) ? 'found' : ''}">${esc(w)}</span>`).join('')}</div>
+        <div class="soup" style="grid-template-columns:repeat(${cols},1fr)">${grid.map((c, i) => `<button class="${gold.has(i) ? 'gold' : hit.has(i) ? 'hit' : ''} ${i === sel ? 'sel' : ''}" data-i="${i}" ${all ? 'disabled' : ''}>${esc(c)}</button>`).join('')}</div>
+        ${all
+          ? `<p class="center pop">${esc(p.aviso || '')}</p><h3>${esc(p.pregunta || '')}</h3>${answerHTML(p)}`
+          : `<div class="msg ${bad ? 'bad' : 'ok'}">${esc(note || '')}</div>`}`;
+      if (all) { bindAnswer(el, p, () => setTimeout(done, 700)); return; }
+      $$('.soup button', el).forEach((b) => { b.onclick = () => tap(Number(b.dataset.i)); });
+    };
+
+    const tap = (i) => {
+      if (sel < 0) { sel = i; draw('Ahora toca la última letra'); return; }
+      if (sel === i) { sel = -1; draw(); return; }
+      const a = sel;
+      sel = -1;
+      const w = places.findIndex((cells) => {
+        const x = cells[0], y = cells[cells.length - 1];
+        return (x === a && y === i) || (x === i && y === a);
+      });
+      if (w < 0) { buzz(60); draw('Ahí no hay ninguna palabra del caso', true); return; }
+      found |= 1 << w;
+      st.sub = found;
+      save();
+      buzz(30);
+      draw(`¡${words[w]} encontrada!`);
+    };
+    draw();
+  },
+
   test(el, p, done) {
     const qs = p.preguntas || [];
     let q = 0;
@@ -332,7 +429,7 @@ const TYPES = {
     bindAnswer(el, p, () => setTimeout(done, 600));
   },
 
-  pixelada(el, p, done) {
+  pixelada(el, p, done, on) {
     const levels = [44, 30, 21, 14, 9, 6, 4];
     let lv = 0, img = null;
     el.innerHTML = `<canvas class="pix" width="600" height="400"></canvas><h3>${esc(p.pregunta || '¿Dónde estábamos?')}</h3>${answerHTML(p)}`;
@@ -357,7 +454,28 @@ const TYPES = {
       cv.height = Math.round(600 * H / W);
       draw();
     }).catch((e) => { cv.replaceWith(Object.assign(document.createElement('p'), { className: 'msg bad', textContent: e.message })); });
-    bindAnswer(el, p, () => { draw(true); setTimeout(done, 1400); }, () => { lv++; draw(); });
+    bindAnswer(el, p,
+      () => { draw(true); if (on) on.right(); setTimeout(done, on ? 2200 : 1400); },
+      () => { lv++; draw(); if (on) on.wrong(); });
+  },
+
+  // Ronda de fotos pixeladas: la pista de cada una aparece sola tras el primer fallo.
+  fotos(el, p, done) {
+    const list = p.fotos || [];
+    const show = (n) => {
+      if (n >= list.length) { done(); return; }
+      const f = list[n];
+      el.innerHTML = `<div class="sub">Foto ${n + 1} de ${list.length}</div><div id="one"></div><div id="fh"></div>`;
+      const box = $('#one', el);
+      TYPES.pixelada(box, f, () => show(n + 1), {
+        right() { if (n + 1 < list.length) { st.sub = n + 1; save(); } },
+        wrong() {
+          const h = $('#fh', el);
+          if (f.pista && !h.innerHTML) h.innerHTML = `<div class="hint pop"><b>💡 Pista:</b> ${esc(f.pista)}</div>`;
+        },
+      });
+    };
+    show(Math.min(st.sub || 0, Math.max(0, list.length - 1)));
   },
 
   ahorcado(el, p, done) {
@@ -445,7 +563,7 @@ const TYPES = {
       <div class="abc" id="abc"></div>
       <div class="sub">Lo que se lee con esta llave:</div>
       <div class="cipher dec" id="dec"></div>
-      <h3>Escribe la palabra clave del mensaje</h3>
+      <h3>${esc(p.pregunta || 'Escribe la palabra clave del mensaje')}</h3>
       ${answerHTML(p, 'Palabra clave')}`;
     const upd = () => {
       $('#dk', el).textContent = k;
@@ -463,7 +581,7 @@ const TYPES = {
     const size = Math.min(6, Math.max(2, Number(p.tamano) || 3));
     const N = size * size;
     let tiles = shuffledIndices(N), sel = -1, finished = false;
-    el.innerHTML = `<div class="puzzle" id="pz" style="grid-template-columns:repeat(${size},1fr)"></div>
+    el.innerHTML = `<div class="puzzle" id="pz" style="grid-template-columns:repeat(${size},1fr);grid-template-rows:repeat(${size},1fr)"></div>
       <button class="btn ghost block" id="peekBtn">👀 Ver la foto original</button>
       <div id="peekBox"></div>`;
     const pz = $('#pz', el);
@@ -490,7 +608,10 @@ const TYPES = {
       }
     };
     loadImage(p.imagen).then((im) => {
-      pz.style.aspectRatio = `${im.naturalWidth || 3} / ${im.naturalHeight || 2}`;
+      const W = im.naturalWidth || 3, H = im.naturalHeight || 2;
+      pz.style.aspectRatio = `${W} / ${H}`;
+      pz.style.maxWidth = `${(70 * W / H).toFixed(2)}vh`; // que quepa entero en pantalla
+      pz.style.margin = '0 auto';
       draw();
     }).catch((e) => { pz.outerHTML = `<p class="msg bad">${esc(e.message)}</p>`; });
     $('#peekBtn', el).onclick = () => {
@@ -580,12 +701,13 @@ function renderFinal(app) {
       <h1 class="center">${esc(f.titulo || '¡Lo has conseguido!')}</h1>
       <div class="stats">
         <div class="center"><b>${fmtTime(elapsed())}</b><span>tiempo total</span></div>
-        <div class="center"><b>${hints}</b><span>${hints === 1 ? 'pista' : 'pistas'}</span></div>
+        ${HAS_HINTS ? `<div class="center"><b>${hints}</b><span>${hints === 1 ? 'pista' : 'pistas'}</span></div>` : ''}
         <div class="center"><b>${P.length}</b><span>pruebas</span></div>
       </div>
       ${f.foto ? `<img class="final-photo" src="${esc(f.foto)}" alt="">` : ''}
       ${f.carta ? `<div class="card letter">${esc(f.carta)}${C.de ? `<span class="sign">— ${esc(C.de)}</span>` : ''}</div>` : ''}
-      <h2 class="center" style="margin-top:22px">🎁 Tu premio</h2>
+      ${f.mensaje ? `<div class="card final-msg"><div class="phrase">${esc(f.mensaje)}</div>${paras(f.texto)}</div>` : ''}
+      ${f.plan ? `<h2 class="center" style="margin-top:22px">🎁 Tu premio</h2>
       <div class="scratch" id="scratch">
         <div class="plan">
           <div class="big-emoji">${esc(plan.emoji || '🎁')}</div>
@@ -594,11 +716,11 @@ function renderFinal(app) {
         </div>
         ${st.scratched ? '' : '<canvas id="scratchCv"></canvas>'}
       </div>
-      ${st.scratched ? '' : '<p class="sub center" id="scratchHint">👆 Rasca con el dedo para descubrirlo</p>'}
+      ${st.scratched ? '' : '<p class="sub center" id="scratchHint">👆 Rasca con el dedo para descubrirlo</p>'}` : ''}
       ${TEST ? '<div class="test-tools"><span class="sub">🛠 Modo prueba</span><button class="btn small" id="restart">🔄 Reiniciar todo</button></div>' : ''}
     </div>`;
   confetti(120);
-  if (!st.scratched) setupScratch();
+  if (f.plan && !st.scratched) setupScratch();
   if (TEST) {
     $('#restart').onclick = () => {
       if (!confirm('¿Reiniciar todo el progreso?')) return;

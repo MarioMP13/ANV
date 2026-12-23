@@ -6,33 +6,33 @@
      un apóstrofo, escríbelo como \'  (ejemplo: 'it\'s').
    - Cada elemento de una lista termina en coma.
    - Para un salto de línea dentro de un texto usa \n  (dos \n\n = párrafo nuevo).
-   - Busca [CAMBIAR] para ver lo que tienes que personalizar.
    - Para quitar una prueba sin borrarla, ponle  activa: false,
    - Las respuestas de texto no distinguen mayúsculas, tildes ni signos.
-   - Las fotos: súbelas a la misma carpeta que este archivo
-     (ej: 'venecia.jpg') y pon ese nombre en "imagen". Mejor fotos de menos de 1 MB.
+   - Las fotos van en la misma carpeta que este archivo, en formato .jpg
+     (el formato .HEIC del iPhone NO se ve en la mayoría de navegadores).
    ===================================================================== */
 
 window.CONTENIDO = {
   titulo: 'Nuestra aventura',
-  para: '[CAMBIAR] Nombre o apodo de ella',
-  de: '[CAMBIAR] Tu nombre o apodo',
+  para: 'Para ti ❤️',
 
-  // Pregunta para entrar (filtro para curiosos). Pon  entrada: null,  para quitarla.
+  // Pantalla de entrada. Pon  entrada: null,  para quitarla.
   entrada: {
-    pregunta: 'Para entrar, dime: ¿en qué fiestas empezó todo?',
-    respuestas: ['valladolid', 'fiestas de valladolid'],
-    pista: 'Fue la noche del pregón… 🎉',
+    texto: 'Después de tantas alegrías, tantos piques, tantos aprendizajes, no quiero otra cosa que seguir sumando anécdotas a tu lado, noches y amaneceres, cafecitos, besos y muchas miradas.\n\n'
+      + 'Pero todo esto empezó en algún lugar.',
+    pregunta: '¿Cómo empezó todo?',
+    respuestas: ['besito'],
+    pista: 'Es pequeñito y se da con los labios… 😘', // sale tras 2 fallos
   },
 
   intro: {
     titulo: '¡Feliz aniversario! 💘',
-    texto: 'Hace 3 años, la noche del pregón de las fiestas de Valladolid, empezó nuestra aventura.\n\n'
-      + 'Desde entonces: cervezas con patatas, pinchos de tortilla dudosos, Bermeo, Italia, Zambia, Alicante, el pueblo… y lo que nos queda.\n\n'
-      + 'Hoy te toca demostrar cuánto recuerdas. Te esperan varias pruebas: algunas en el móvil y otras te harán moverte por casa. Al final hay una sorpresa. 🎁',
+    texto: 'Así empezó todo: con un besito.\n\n'
+      + 'Ahora te toca superar unas cuantas pruebas: algunas en el móvil y otras te harán moverte por casa. Al final te espera un premio. 🎁',
   },
 
-  // Segundos que se suman al cronómetro por cada pista pedida.
+  // Segundos que se suman al cronómetro por cada pista pedida
+  // (solo en pruebas con "pistas"; ahora mismo no hay ninguna).
   penalizacionPista: 120,
 
   pruebas: [
@@ -40,157 +40,112 @@ window.CONTENIDO = {
     {
       tipo: 'test',
       titulo: '¿Cuánto nos conoces?',
-      historia: 'Empezamos suave. Acierta todas las preguntas para pasar (puedes fallar, pero no avanzas hasta acertar 😏).',
+      historia: 'Cuatro preguntas. Hasta que no aciertes una, no pasas a la siguiente 😏',
       preguntas: [
         {
-          pregunta: '¿Qué tomamos en nuestra primera cita?',
-          opciones: ['Café con churros', 'Cerveza con patatas', 'Vermut y aceitunas', 'Un helado'],
+          pregunta: 'Si tuvieras que ser un aperitivo, ¿cuál serías?',
+          opciones: ['Tapa de embutido', 'Gilda', 'Picos con queso', 'Patatas'],
           correcta: 1, // la primera opción es 0, la segunda 1...
         },
         {
-          pregunta: '¿Y en la siguiente cita?',
-          opciones: ['Un pincho de tortilla (malísimo)', 'Tostadas con tomate', 'Un croissant a la plancha', 'Chocolate con churros'],
+          pregunta: '¿Qué odio más?',
+          opciones: ['Tus manos frías', 'Tus pedos', 'Cuando te quedas absorta', 'Cuando me robas cama'],
           correcta: 0,
         },
         {
-          pregunta: '¿Cuándo empezó oficialmente nuestra aventura?',
-          opciones: ['En Nochevieja', 'En las fiestas de mi pueblo', 'La noche del pregón de las fiestas de Valladolid', 'En un concierto'],
+          pregunta: '¿Qué pareja del cine seríamos?',
+          opciones: ['Edward Cullen y Bella Swan', 'Katniss y Peeta', 'Bonnie y Clyde', 'Tris y Cuatro'],
           correcta: 2,
         },
         {
-          pregunta: '¿Qué país de África hemos visitado juntos?',
-          opciones: ['Kenia', 'Zambia', 'Tanzania', 'Marruecos'],
-          correcta: 1,
-        },
-        {
-          // [CAMBIAR] si es verdad que no habéis ido juntos a Roma
-          pregunta: '¿Cuál de estas ciudades italianas NO hemos visitado juntos?',
-          opciones: ['Florencia', 'Venecia', 'Roma', 'Bolonia'],
-          correcta: 2,
+          pregunta: '¿Qué mote se nos ajusta más?',
+          opciones: ['Pili y Mili', 'La rata y el gato', 'La poli y el palo', 'La cagona y el pedorro'],
+          correcta: 3,
         },
       ],
-      pistas: ['Piensa en lo que pedimos con hambre y poco presupuesto 😂'],
-      exito: '¡Ni un fallo! (bueno, igual alguno 😜). Sigamos.',
+      exito: '¡Felicidades, has acertado las 4! 👏 Se nota que nos conoces bien, cagona. 💩❤️',
     },
 
-    /* ---------- 2. FOTO PIXELADA ---------- */
+    /* ---------- 2. FOTOS PIXELADAS ---------- */
     {
-      tipo: 'pixelada',
-      titulo: 'Recuerdo borroso',
-      historia: 'Esta foto está muy pixelada. Cada vez que falles se verá un poco mejor.',
-      imagen: 'ejemplo.svg', // [CAMBIAR] por una foto vuestra de un viaje, ej: 'venecia.jpg'
-      pregunta: '¿Dónde estábamos?',
-      opciones: ['Bermeo', 'Venecia', 'Alicante', 'Zambia'], // [CAMBIAR] según la foto
-      correcta: 1,
-      pistas: ['Había mucha agua… y ningún coche.'],
-      exito: '¡Exacto! Qué bonito fue ese viaje. ❤️',
+      tipo: 'fotos',
+      titulo: 'Recuerdos borrosos',
+      historia: '¿Dónde estábamos? Escribe el lugar de cada foto. Con cada fallo se verá un poco mejor.',
+      // La pista de cada foto aparece sola al primer fallo.
+      fotos: [
+        { imagen: '1.jpg', respuestas: ['altea'], pista: '¿Recuerdas las prisas que nos tuvimos que meter y qué rico estaba el indio?' },
+        { imagen: '2.jpg', respuestas: ['celada'], pista: 'Nuestro nidito de la montaña' },
+        { imagen: '3.jpg', respuestas: ['azores'], pista: 'Glupglup cangrejitos' },
+        { imagen: '4.jpg', respuestas: ['florencia'], pista: 'Lo guapa que estabas… mi asesina' },
+        { imagen: '5.jpg', respuestas: ['zambia'], pista: 'Ya sin diarrea, pero con la tripa hiena' },
+      ],
+      exito: '¡Las 5! Qué bien nos lo hemos pasado… y lo que nos queda por ver. 🌍❤️',
     },
 
-    /* ---------- 3. AHORCADO (con corazones) ---------- */
+    /* ---------- 3. AHORCADO ---------- */
     {
       tipo: 'ahorcado',
-      titulo: 'Palabra misteriosa',
-      historia: 'Adivina la palabra letra a letra. Tienes 6 corazones: no los rompas. 💔',
+      titulo: 'Lo peor de nuestra segunda cita',
+      historia: 'Adivina la palabra letra a letra. Tienes 3 vidas: cada letra que no esté te quita una. 💔',
       palabra: 'TORTILLA',
-      categoria: 'Lo peor de nuestra segunda cita',
-      vidas: 6,
-      pistas: ['Se toma en pincho… y aquel no estaba bueno.'],
-      exito: 'Ese pincho de tortilla sigue en mi memoria… y no precisamente por lo bueno 😂',
+      vidas: 3,
+      exito: 'Aquel pincho de tortilla sigue en mi memoria… y no precisamente por lo bueno 😂',
     },
 
-    /* ---------- 4. ORDENAR ---------- */
-    {
-      tipo: 'ordenar',
-      titulo: 'Nuestra línea del tiempo',
-      historia: 'Ordena estos momentos del más antiguo (arriba) al más reciente (abajo).',
-      // [CAMBIAR] Escríbelos AQUÍ EN EL ORDEN CORRECTO; la app los desordena sola.
-      elementos: [
-        '🎉 La noche del pregón de las fiestas de Valladolid',
-        '🍺 Cerveza con patatas (primera cita)',
-        '💌 Primera cita formal (5 de noviembre)',
-        '🏔️ Mi pueblo en la Montaña Palentina',
-        '🌊 Bermeo',
-        '🍝 Florencia, Venecia y Bolonia',
-        '🦁 Zambia',
-        '☀️ Alicante',
-      ],
-      pistas: ['Lo primero es fácil: las fiestas. 😉', 'Después de las fiestas viene la cerveza, y luego lo formal.'],
-      exito: '¡Qué de cosas en tan poco tiempo! Y las que faltan… ✨',
-    },
-
-    /* ---------- 5. MENSAJE CIFRADO ---------- */
-    {
-      tipo: 'cifrado',
-      titulo: 'Mensaje secreto',
-      historia: 'He cifrado un mensaje desplazando cada letra del abecedario. Usa la rueda para encontrar la llave correcta y léelo.\n\nLa llave es el día de nuestra primera cita formal.',
-      // [CAMBIAR] el escondite. Escribe el mensaje normal; la app lo cifra sola.
-      mensaje: 'Busca en la nevera, junto a las cervezas. Palabra clave: patatas',
-      llave: 5,
-      respuestas: ['patatas'],
-      pistas: ['Nuestra primera cita formal fue un 5 de noviembre.', 'Pon la rueda en 5.'],
-      exito: '¡Descifrado! Ya sabes dónde tienes que ir… 🕵️‍♀️',
-    },
-
-    /* ---------- 6. OBJETO FÍSICO ---------- */
+    /* ---------- 4. BUSCAR POR CASA ---------- */
     {
       tipo: 'buscar',
-      titulo: 'Misión en casa',
-      historia: 'Ve al lugar que decía el mensaje secreto. Allí encontrarás algo con un código escrito.',
-      pregunta: '¿Qué código has encontrado?',
-      // [CAMBIAR] el código que escribas en la nota o el objeto escondido
-      respuestas: ['AMOR3'],
-      exacta: true, // la respuesta tiene que coincidir entera
-      pistas: ['El mensaje decía: la nevera, junto a las cervezas. 🍺'],
-      exito: '¡Encontrado! Puedes quedarte con lo que había ahí. 😉',
+      titulo: '¡Ahora te toca buscar!',
+      historia: 'Deja el sofá: hay pistas escondidas por casa. Cada una te llevará a la siguiente, y en el último papel encontrarás un código de 4 números.',
+      pregunta: 'Introduce el código',
+      placeholder: '4 números',
+      cifras: 4,
+      respuestas: ['1123'],
+      exacta: true,
+      exito: '¡Código correcto! 🔓 Acaba de llegar un mensaje secreto para ti…',
     },
 
-    /* ---------- 7. PUZZLE ---------- */
+    /* ---------- 5. SOPA DE LETRAS POLICIACA (en el móvil) ---------- */
+    {
+      tipo: 'sopa',
+      titulo: 'Caso nº 1123',
+      historia: 'Es de noche y llueve, detective. Alguien ha dejado este expediente sobre tu mesa, sin firma y con olor a tortilla.\n\n'
+        + 'Encuentra las palabras del caso: toca la primera letra y después la última. Cuando las taches todas, las letras que sobren te dirán la verdad. 🕵️‍♀️',
+      palabras: ['DETECTIVE', 'COARTADA', 'MISTERIO', 'HUELLA', 'BOTÍN', 'LUPA'],
+      // La app esconde este mensaje en las letras que sobran.
+      mensaje: 'La siguiente pista está detrás de tu mayor hobby',
+      columnas: 8,
+      aviso: '🔎 Lee las letras doradas de izquierda a derecha y de arriba abajo.',
+      pregunta: '¿Cuál es la última palabra del mensaje?',
+      respuestas: ['hobby', 'hobbie', 'hobbi'],
+      exito: '¡Mensaje descubierto, detective! 🕵️‍♀️\n\n«La siguiente pista está detrás de tu mayor hobby».\n\nYa sabes dónde mirar…',
+    },
+
+    /* ---------- 6. PALABRA DEL ROMPECABEZAS FÍSICO ---------- */
+    {
+      tipo: 'buscar',
+      titulo: 'La prueba definitiva',
+      historia: 'La siguiente pista está detrás de tu mayor hobby. Encuéntrala, resuélvela y vuelve aquí con la solución.',
+      pregunta: '¿Qué palabra has descubierto?',
+      placeholder: 'La solución',
+      respuestas: ['trufa'],
+      exito: '¡Trufa! 🐾 Alguien se ha hecho pedacitos y necesita tu ayuda…',
+    },
+
+    /* ---------- 7. ROMPECABEZAS EN EL MÓVIL ---------- */
     {
       tipo: 'puzzle',
       titulo: 'Pieza a pieza',
       historia: 'Toca dos piezas para intercambiarlas hasta recomponer la foto.',
-      imagen: 'ejemplo.svg', // [CAMBIAR] por una foto vuestra, ej: 'nosotros.jpg'
-      tamano: 3, // 3 = 3x3 piezas (4 = más difícil)
-      pistas: ['Empieza por las esquinas.'],
-      exito: 'Como nosotros: encajamos perfectamente. 🧩❤️',
-    },
-
-    /* ---------- 8. CANDADO FINAL ---------- */
-    {
-      tipo: 'candado',
-      titulo: 'El cofre final',
-      historia: 'Último paso. El cofre se abre con la fecha en la que lo hicimos oficial… o al menos formal. 🔐',
-      codigo: '0511', // solo números
-      pistas: ['Nuestra primera cita formal.', 'Día y mes, con 4 cifras: DDMM.'],
-      exito: '¡Cofre abierto! Ahora sí, tu sorpresa…',
-    },
-
-    /* ---------- EXTRA: CANCIÓN (desactivada hasta que tengas la canción) ---------- */
-    {
-      activa: false, // [CAMBIAR] a true cuando la rellenes
-      tipo: 'cancion',
-      titulo: 'Nuestra canción',
-      historia: 'Completa la letra de nuestra canción. 🎶',
-      // Cada ___ es un hueco. Pon en "huecos" lo que va en cada uno, en orden.
-      fragmento: '[CAMBIAR] Y es que tú eres mi ___ y mi ___',
-      huecos: ['palabra1', 'palabra2'],
-      // audio: 'cancion.mp3', // opcional: un trozo de la canción en esta carpeta
-      pistas: ['[CAMBIAR] Pista de la canción'],
-      exito: '¡Esa es! Ya la tengo en la cabeza todo el día. 🎵',
+      imagen: 'IMG-20261122-WA0003.jpg',
+      tamano: 5, // 5x5 = 25 piezas
+      exito: '¡Recompuesta! 🧩 Solo queda una cosa…',
     },
   ],
 
   final: {
     titulo: '¡Lo has conseguido! 🎉',
-    carta: '[CAMBIAR] Escribe aquí tu carta.\n\n'
-      + 'Hace 3 años, una noche de fiestas en Valladolid, empezó algo que no imaginaba… '
-      + 'Gracias por cada viaje, cada cerveza con patatas y hasta por aquel pincho de tortilla.\n\n'
-      + 'Te quiero.',
-    foto: '', // opcional: 'nosotros.jpg'
-    plan: {
-      emoji: '✈️',
-      titulo: '[CAMBIAR] ¡Nos vamos a …!',
-      detalle: '[CAMBIAR] Fecha, hora, qué llevar…',
-    },
+    mensaje: 'Donde ella duerme…',
+    texto: 'Ahí te espera tu premio final. 🎁',
   },
 };
