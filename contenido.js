@@ -109,16 +109,27 @@ window.CONTENIDO = {
     {
       tipo: 'sopa',
       titulo: 'Caso nº 1123',
-      historia: 'Es de noche y llueve, detective. Alguien ha dejado este expediente sobre tu mesa, sin firma y con olor a tortilla.\n\n'
-        + 'Encuentra las palabras del caso: toca la primera letra y después la última. Cuando las taches todas, las letras que sobren te dirán la verdad. 🕵️‍♀️',
-      palabras: ['DETECTIVE', 'COARTADA', 'MISTERIO', 'HUELLA', 'BOTÍN', 'LUPA'],
+      historia: '23:47. La patrulla entra en el callejón con la sirena apagada. Llueve. La inspectora se ajusta la placa, enciende la linterna y se agacha: junto a la puerta hay una huella de barro, todavía fresca.\n\n'
+        + 'El único testigo jura que no vio nada, pero le tiemblan las manos. El sospechoso, en cambio, sonríe: tiene una coartada perfecta. Demasiado perfecta.\n\n'
+        + 'Ella cierra la libreta y sonríe también. Sabe que, en cualquier caso, la verdad está siempre en lo que sobra.',
+      instrucciones: 'Seis palabras de este informe se esconden en el tablero, en horizontal, vertical y diagonal. Toca la primera letra de cada una y después la última.',
+      // Las posiciones están calculadas para que no se crucen: si cambias una palabra,
+      // usa otra con el mismo número de letras (y que salga en el texto).
+      palabras: [
+        { palabra: 'HUELLA', fila: 1, columna: 3, dir: 'horizontal' },
+        { palabra: 'SIRENA', fila: 9, columna: 2, dir: 'horizontal' },
+        { palabra: 'TESTIGO', fila: 1, columna: 2, dir: 'diagonal' },
+        { palabra: 'COARTADA', fila: 2, columna: 1, dir: 'diagonal' },
+        { palabra: 'PLACA', fila: 8, columna: 2, dir: 'diagonal-arriba' },
+        { palabra: 'PATRULLA', fila: 3, columna: 1, dir: 'vertical' },
+      ],
       // La app esconde este mensaje en las letras que sobran.
       mensaje: 'La siguiente pista está detrás de tu mayor hobby',
       columnas: 8,
       aviso: '🔎 Lee las letras doradas de izquierda a derecha y de arriba abajo.',
       pregunta: '¿Cuál es la última palabra del mensaje?',
       respuestas: ['hobby', 'hobbie', 'hobbi'],
-      exito: '¡Mensaje descubierto, detective! 🕵️‍♀️\n\n«La siguiente pista está detrás de tu mayor hobby».\n\nYa sabes dónde mirar…',
+      exito: '¡Mensaje descubierto, inspectora! 🕵️‍♀️\n\n«La siguiente pista está detrás de tu mayor hobby».\n\nYa sabes dónde mirar…',
     },
 
     /* ---------- 6. PALABRA DEL ROMPECABEZAS FÍSICO ---------- */

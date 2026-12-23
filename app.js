@@ -321,11 +321,12 @@ function bindAnswer(el, p, onRight, onWrong) {
 
 /* ==================== Sopa de letras ==================== */
 // Coloca las palabras sin cruzarse y rellena los huecos con el mensaje, en orden de lectura.
+// "spots" fija la posición de una palabra (fila y columna desde 1); sin él, se elige una al azar.
 // La semilla es fija: el tablero es siempre el mismo aunque se recargue la página.
-function buildSoup(words, message, cols) {
+function buildSoup(words, spots, message, cols) {
   let seed = 1123;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-  const dirs = [[0, 1], [1, 0], [1, 1], [-1, 1]];
+  const dirs = [[0, 1, 'horizontal'], [1, 0, 'vertical'], [1, 1, 'diagonal'], [-1, 1, 'diagonal-arriba']];
   const total = words.reduce((a, w) => a + w.length, 0) + message.length;
   const order = words.map((_, i) => i).sort((a, b) => words[b].length - words[a].length);
 
@@ -333,11 +334,12 @@ function buildSoup(words, message, cols) {
     const grid = Array(rows * cols).fill('');
     const places = [];
     for (const wi of order) {
-      const w = words[wi];
+      const w = words[wi], spot = spots[wi];
       const options = [];
       for (let r = 0; r < rows; r++) {
         for (let c = 0; c < cols; c++) {
-          for (const [dr, dc] of dirs) {
+          for (const [dr, dc, name] of dirs) {
+            if (spot && (spot.fila !== r + 1 || spot.columna !== c + 1 || spot.dir !== name)) continue;
             const er = r + dr * (w.length - 1), ec = c + dc * (w.length - 1);
             if (er < 0 || er >= rows || ec >= cols) continue;
             const cells = Array.from(w, (_, i) => (r + dr * i) * cols + c + dc * i);
@@ -375,9 +377,11 @@ const TYPES = {
   // Se marca cada palabra tocando su primera y su última letra. st.sub guarda las encontradas (bits).
   sopa(el, p, done) {
     const clean = (s) => upper(s).split('').filter((c) => ABC_ES.includes(c)).join('');
-    const words = (p.palabras || []).map(clean);
+    const list = p.palabras || [];
+    const words = list.map((x) => clean(x.palabra || x));
+    const spots = list.map((x) => (x.fila ? x : null));
     const cols = Number(p.columnas) || 8;
-    const { grid, places, left } = buildSoup(words, clean(p.mensaje), cols);
+    const { grid, places, left } = buildSoup(words, spots, clean(p.mensaje), cols);
     let found = st.sub || 0, sel = -1;
     const has = (i) => (found & (1 << i)) !== 0;
 
@@ -386,7 +390,9 @@ const TYPES = {
       const hit = new Set();
       places.forEach((cells, i) => { if (has(i)) cells.forEach((x) => hit.add(x)); });
       const gold = new Set(all ? left : []);
-      el.innerHTML = `<div class="soup-words">${words.map((w, i) => `<span class="${has(i) ? 'found' : ''}">${esc(w)}</span>`).join('')}</div>
+      const count = words.filter((_, i) => has(i)).length;
+      el.innerHTML = `${all ? '' : `<p class="sub">${esc(p.instrucciones || '')}</p>`}
+        <p class="center"><b>🔎 ${count} de ${words.length}</b></p>
         <div class="soup" style="grid-template-columns:repeat(${cols},1fr)">${grid.map((c, i) => `<button class="${gold.has(i) ? 'gold' : hit.has(i) ? 'hit' : ''} ${i === sel ? 'sel' : ''}" data-i="${i}" ${all ? 'disabled' : ''}>${esc(c)}</button>`).join('')}</div>
         ${all
           ? `<p class="center pop">${esc(p.aviso || '')}</p><h3>${esc(p.pregunta || '')}</h3>${answerHTML(p)}`

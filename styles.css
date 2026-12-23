@@ -157,9 +157,6 @@ input[type=text]:focus { border-color: var(--accent); }
 .abc span { display: inline-block; width: 1.4em; }
 
 /* ---------- Sopa de letras ---------- */
-.soup-words { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 12px; }
-.soup-words span { padding: 4px 10px; border-radius: 999px; background: var(--card2); border: 1px solid var(--border); font-size: .8rem; font-weight: 700; }
-.soup-words .found { color: var(--ok); text-decoration: line-through; opacity: .7; }
 .soup { display: grid; gap: 3px; margin-bottom: 12px; }
 .soup button {
   aspect-ratio: 1; border-radius: 8px; background: #fdf6ec; color: #3b2a1a;
