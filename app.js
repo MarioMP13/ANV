@@ -1,7 +1,9 @@
 'use strict';
 
 /* ==================== Utilidades ==================== */
-const KEY = 'aniversario.progreso.v3';
+// La clave depende del contenido: si se edita contenido.js, el progreso anterior deja de valer.
+const KEY = 'aniversario.progreso.' + Array.from(JSON.stringify(window.CONTENIDO || ''))
+  .reduce((h, c) => (h * 31 + c.codePointAt(0)) >>> 0, 7).toString(36);
 const ABC_ES = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -89,6 +91,11 @@ if (location.hash === '#reiniciar') {
   history.replaceState(null, '', location.pathname + location.search);
   if (confirm('¿Borrar el progreso y empezar desde el principio?')) { localStorage.removeItem(KEY); st = fresh(); }
 }
+
+// Cambiar solo el # de la dirección no recarga la página: hay que forzarlo.
+window.addEventListener('hashchange', () => {
+  if (location.hash === '#test' || location.hash === '#reiniciar') location.reload();
+});
 
 const elapsed = () => (st.started ? ((st.finished || Date.now()) - st.started) / 1000 + st.penalty : 0);
 const totalHints = () => Object.values(st.hints).reduce((a, n) => a + n, 0);
